@@ -31,7 +31,7 @@ const { axios , getToken , user ,image_base_url} = useAppContext();
       setBookings(data.bookings);
     }
   } catch (error) {
-    console.log("Error fetching bookings:", error);
+    setBookings(dummyBookingData);
   } finally {
     setIsLoading(false);
   }

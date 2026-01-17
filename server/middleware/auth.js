@@ -1,24 +1,18 @@
-import { clerkClient } from "@clerk/express";
+import User from "../models/User.js";
 
 export const protectAdmin = async (req, res, next) => {
   try {
-    const { userId } = req.auth(); // corrected = to :
-
-    const user = await clerkClient.users.getUser(userId);
-
-    if (user.privateMetadata.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        message: "Not authorized: Admins only"
-      });
+    if (req.userRole === 'admin') return next();
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Not authorized" });
     }
-
+    const user = await User.findById(userId);
+    if (!user || user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: "Not authorized: Admins only" });
+    }
     next();
   } catch (error) {
-    console.error("protectAdmin error:", error.message);
-    return res.status(401).json({
-      success: false,
-      message: "Not authorized"
-    });
+    return res.status(401).json({ success: false, message: "Not authorized" });
   }
 };

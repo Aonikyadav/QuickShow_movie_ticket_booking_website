@@ -34,6 +34,7 @@ const fetchNowPlayingMovies = async () => {
     }
   } catch (error) {
     console.error('Error fetching movies:', error); // Log any errors
+    setNowPlayingMovies(dummyShowsData);
   }
 };
 

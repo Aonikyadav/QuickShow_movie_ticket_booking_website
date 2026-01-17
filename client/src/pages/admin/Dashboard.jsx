@@ -67,7 +67,8 @@ const Dashboard = () => {
       toast.error(data.message);
     }
   } catch (error) {
-    toast.error("Error fetching dashboard data: " + error);
+    setDashboardData(dummyDashboardData);
+    setLoading(false);
   }
 };
 

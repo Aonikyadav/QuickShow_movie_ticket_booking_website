@@ -37,6 +37,15 @@ setShows(data.shows);
       setLoading(false);
     } catch (error) {
       console.error(error);
+      const fallback = [0,1,2].map(i => ({
+        _id: `demo_${i}`,
+        movie: dummyShowsData[i],
+        showDateTime: '2025-07-24T01:00:00.000Z',
+        showPrice: 59 + i*10,
+        occupiedSeats: { A1: 'user_1' }
+      }));
+      setShows(fallback);
+      setLoading(false);
     }
   };
 

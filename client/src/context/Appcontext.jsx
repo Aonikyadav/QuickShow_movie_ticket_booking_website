@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
-import { useAuth, useUser } from "@clerk/clerk-react";
+ 
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -9,24 +9,25 @@ axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
-  const [isAdmin, setIsAdmin] = useState(false); // 🔧 fixed: State ➜ useState
+  const [isAdmin, setIsAdmin] = useState(false);
   const [shows, setShows] = useState([]);
   const [favoriteMovies, setFavoriteMovies] = useState([]);
+  const [user, setUser] = useState(null);
 
   const image_base_url = import.meta.env.VITE_TMDB_IMAGE_BASE_URL;
 
 
-  const { user } = useUser();
-  const { getToken } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const getToken = async () => {
+    return localStorage.getItem('token') || '';
+  };
 
   const fetchIsAdmin = async () => {
     try {
       const { data } = await axios.get('/api/admin/is-admin', {
-        headers: {
-          Authorization: `Bearer ${await getToken()}`,
-        },
+        headers: { Authorization: `Bearer ${await getToken()}` },
       });
 
       setIsAdmin(data.isAdmin);
@@ -57,9 +58,7 @@ export const AppProvider = ({ children }) => {
   const fetchFavoriteMovies = async () => {
     try {
       const { data } = await axios.get('/api/user/favorites', {
-        headers: {
-          Authorization: `Bearer ${await getToken()}`,
-        },
+        headers: { Authorization: `Bearer ${await getToken()}` },
       });
 
       if (data.success) {
@@ -77,11 +76,18 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (user) {
+    const token = localStorage.getItem('token');
+    const savedUser = localStorage.getItem('user');
+    if (token && savedUser) {
+      const parsed = JSON.parse(savedUser);
+      setUser(parsed);
+      if (parsed.role === 'admin') {
+        setIsAdmin(true);
+      }
       fetchIsAdmin();
       fetchFavoriteMovies();
     }
-  }, [user]);
+  }, []);
 
   const value = {
     axios,
@@ -93,7 +99,16 @@ export const AppProvider = ({ children }) => {
     shows,
     favoriteMovies,
     fetchFavoriteMovies,
-    image_base_url
+    image_base_url,
+    setUser,
+    logout: () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null);
+      setFavoriteMovies([]);
+      setIsAdmin(false);
+      navigate('/');
+    }
   };
 
   return (

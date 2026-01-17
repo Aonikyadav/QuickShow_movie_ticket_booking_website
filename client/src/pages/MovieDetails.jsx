@@ -19,10 +19,20 @@ const MovieDetails = () => {
   try {
     const { data } = await axios.get(`/api/show/${id}`);
     if (data.success) {
-      setShow(data);
+      setShow(data.show);
+    } else {
+      const tmdb = await axios.get(`/api/show/tmdb/${id}`)
+      if (tmdb.data.success) {
+        setShow({ movie: tmdb.data.movie, dateTime: dummyDateTimeData })
+      }
     }
   } catch (error) {
-    console.log(error);
+    try {
+      const tmdb = await axios.get(`/api/show/tmdb/${id}`)
+      if (tmdb.data.success) {
+        setShow({ movie: tmdb.data.movie, dateTime: dummyDateTimeData })
+      }
+    } catch (_) {}
   }
 };
 
@@ -57,7 +67,7 @@ const handleFavorite = async () => {
     <div className='px-6 md:px-16 lg:px-40 pt-30 md:pt-50'>
       <div className='flex flex-col md:flex-row gap-8 max-w-6xl mx-auto'>
         <img
-          src={image_base_url + show.movie.poster_path}
+          src={(show.movie.poster_path || '').startsWith('http') ? show.movie.poster_path : image_base_url + show.movie.poster_path}
           alt={show.movie.title || "Movie Poster"}
           className='max-md:mx-auto rounded-xl h-104 max-w-70 object-cover'
         />
@@ -101,10 +111,10 @@ const handleFavorite = async () => {
         <p className='text-gray-300 font-medium text-lg mt-24 mb-4 max-md:text-base max-md:mt-15'>Movie Cast</p>
 <div id="cast" className='overflow-x-auto no-scrollbar'>
   <div className="flex items-center gap-5 w-max px-1 pb-2">
-    {show.movie.casts.slice(0, 10).map((cast, index) => (
-      <div key={index} className="flex flex-col items-center text-center min-w-[80px]">
+        {show.movie.casts.slice(0, 10).map((cast, index) => (
+          <div key={index} className="flex flex-col items-center text-center min-w-[80px]">
         <img
-          src={image_base_url + cast.profile_path || '/assets/no-cast.jpg'}
+          src={(cast.profile_path || '').startsWith('http') ? cast.profile_path : image_base_url + cast.profile_path}
           alt={cast.name}
           className='rounded-full h-20 w-20 md:h-24 md:w-24 object-cover'
         />

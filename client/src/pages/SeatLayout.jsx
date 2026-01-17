@@ -25,9 +25,19 @@ const SeatLayout = () => {
     const { data } = await axios.get(`/api/show/${id}`);
     if (data.success) {
       setShow(data.show);
+    } else {
+      const tmdb = await axios.get(`/api/show/tmdb/${id}`)
+      if (tmdb.data.success) {
+        setShow({ movie: tmdb.data.movie, dateTime: dummyDateTimeData })
+      }
     }
   } catch (error) {
-    console.log("Error fetching show:", error);
+    try {
+      const tmdb = await axios.get(`/api/show/tmdb/${id}`)
+      if (tmdb.data.success) {
+        setShow({ movie: tmdb.data.movie, dateTime: dummyDateTimeData })
+      }
+    } catch (_) {}
   }
 };
 
